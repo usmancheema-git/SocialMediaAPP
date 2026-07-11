@@ -5,11 +5,6 @@ import { uploadOnCloudinary } from "../utils/cloudinary";
 import { User } from "../models/user.model";
 import { Post } from "../models/post.model";
 import { ApiResponse } from "../utils/ApiResponse";
-import { lookup } from "node:dns";
-import { profile } from "node:console";
-import { Comment } from "../models/comment.model";
-import { create } from "node:domain";
-// post.controller.ts
 
 // createPost
 

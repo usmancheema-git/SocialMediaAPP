@@ -538,8 +538,8 @@ export const removefromCloudinariy = async (imageUrl: string) => {
 
 export const getUserProfileData = async (req: Request, res: Response) => {
   try {
-    const {username } =  req.params;
-    
+    const { username } = req.params;
+
     if (!username) {
       throw new ApiError(401, 'Unauthorized')
     }
@@ -568,16 +568,16 @@ export const getUserProfileData = async (req: Request, res: Response) => {
           postCount: { $size: "$posts" },
           followersCount: { $size: "$followers" },
           followingCount: { $size: "$following" },
+        }
       }
-    }
     ])
 
 
 
     if (!profileData.length) {
-        throw new ApiError(404,'user not found');
+      throw new ApiError(404, 'user not found');
     }
-return res.status(200).json(new ApiResponse(200, profileData[0], ' User data fetcehd Successfuly '));
+    return res.status(200).json(new ApiResponse(200, profileData[0], ' User data fetcehd Successfuly '));
 
   } catch (error: unknown) {
     console.error("Error:", error);
@@ -600,23 +600,124 @@ return res.status(200).json(new ApiResponse(200, profileData[0], ' User data fet
 
 
 
-export const followerUnfollowUser = async (req: Request, res: Response) => {
-    try {
-  
-    } catch (error:unknown) {
-        console.error("Error:", error);
-        if (error instanceof ApiError) {
-            return res.status(error.statusCode).json({
-                success: false,
-                message: error.message,
-                errors: []
-            })
-        }
 
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error",
-            errors: []
-        });
+///  we are using transaction concept in it ; 
+
+export const followUser = async (req: Request, res: Response) => {
+  try {
+    const { username } = req.params;
+    const loggedinUserid = req.user?._id;
+
+
+    if (!loggedinUserid) {
+      throw new ApiError(401, 'loggedin  user id not found');
     }
+
+    // const session = await mongoose.startSession();
+    // session.startTransaction();
+    const usertobeFollowed = await User.findOne({ username })
+    // .session(session);
+
+    if (!usertobeFollowed) {
+      throw new ApiError(401, " User not found ");
+    }
+
+
+    if (usertobeFollowed?._id.equals(loggedinUserid).valueOf()) {
+      throw new ApiError(401, "you can't follow yourself");
+    }
+
+    await User.findByIdAndUpdate(usertobeFollowed._id, {
+      $addToSet: {
+        followers: loggedinUserid
+      }
+    }
+      // ,{session}
+    );
+
+
+    await User.findByIdAndUpdate(loggedinUserid, {
+      $addToSet: {
+        following: usertobeFollowed
+      }
+    },
+      // {session}
+    );
+
+    // await session.commitTransaction();
+    // session.endSession();
+
+    return res.status(200).json(new ApiResponse(200, null, `you are following ${usertobeFollowed.username} now`));
+
+  } catch (error: unknown) {
+    console.error("Error:", error);
+    if (error instanceof ApiError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        errors: []
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      errors: []
+    });
+  }
+}
+
+
+export const unfollowUser = async (req: Request, res: Response) => {
+  try {
+      const { username } = req.params;
+    const loggedinUserid = req.user?._id;
+
+
+    if (!loggedinUserid) {
+      throw new ApiError(401, 'loggedin  user id not found');
+    }
+
+    // const session = await mongoose.startSession();
+    // session.startTransaction();
+    const usertobeunFollowed = await User.findOne({ username })
+    // .session(session);
+
+    if (!usertobeunFollowed) {
+      throw new ApiError(401, " User not found ");
+    }
+
+  
+    if (usertobeunFollowed._id.equals(loggedinUserid)) {
+      throw new ApiError(401, "you can't unfollow yourself");
+    }
+
+    await User.findByIdAndUpdate(unfollowUser,{
+      $pull:{followers:loggedinUserid}
+    });
+
+    await User.findByIdAndUpdate(unfollowUser,{
+      $pull:{following:usertobeunFollowed._id}
+    });
+
+  return res.status(200).json(new ApiResponse(200, null, `you unfollowed ${usertobeunFollowed.username}`));
+
+    
+  } 
+  catch (error: unknown) {
+    console.error("Error:", error);
+    if (error instanceof ApiError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        errors: []
+      })
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      errors: []
+    });
+  }
 }
