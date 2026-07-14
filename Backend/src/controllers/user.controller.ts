@@ -647,7 +647,7 @@ export const followUser = async (req: Request, res: Response) => {
     // await session.commitTransaction();
     // session.endSession();
 
-    return res.status(200).json(new ApiResponse(200, null, `you are following ${usertobeFollowed.username} now`));
+    return res.status(200).json(new ApiResponse(200, null, `you are following ${usertobeFollowed.username} now `));
 
   } catch (error: unknown) {
     console.error("Error:", error);
@@ -692,11 +692,11 @@ export const unfollowUser = async (req: Request, res: Response) => {
       throw new ApiError(401, "you can't unfollow yourself");
     }
 
-    await User.findByIdAndUpdate(unfollowUser,{
+    await User.findByIdAndUpdate(usertobeunFollowed._id,{
       $pull:{followers:loggedinUserid}
     });
 
-    await User.findByIdAndUpdate(unfollowUser,{
+    await User.findByIdAndUpdate(loggedinUserid._id,{
       $pull:{following:usertobeunFollowed._id}
     });
 

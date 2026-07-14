@@ -1,5 +1,5 @@
 import express from 'express';
-import { registerUser, loginUser, logoutUser, getUser, deleteUser, getRefreshAndAccessTokens, changePassword, addBio, UpdateBio, changeProfilePic } from '../controllers/user.controller.js';
+import { registerUser, loginUser, logoutUser, getUser, deleteUser, getRefreshAndAccessTokens, changePassword, addBio, UpdateBio, changeProfilePic, getUserProfileData, followUser, unfollowUser } from '../controllers/user.controller.js';
 import { upload } from '../middlewares/multer.middleware.js';
 import { verifyJWT } from '../middlewares/Jwt.middleware.js';
 const router = express.Router();
@@ -14,8 +14,14 @@ router.get('/account/me', verifyJWT, getUser);
 router.delete('/account/delete-account', verifyJWT, deleteUser);
 router.post('/account/change-Password', verifyJWT, changePassword);
 router.post('/account/add-bio', verifyJWT, addBio);
-router.patch('/account/update-bio', verifyJWT, UpdateBio);
-// router.patch('/account/update-profile-image', upload.single('profilePic'), verifyJWT, changeProfilePic);
-router.route('/account/update-profileImage').patch(upload.single('profilePic'), verifyJWT, changeProfilePic);
-export { router };
+router.patch('/account/change-bio', verifyJWT, UpdateBio);
+router.patch('/account/change-ProfilePic', upload.single('profilePic'), verifyJWT, changeProfilePic);
+// router.route('/account/updateprofileImage').patch(verifyJWT ,  upload.single('profilePic'), changeProfilePic);
+router.get('/account/get-user-profile-data/:username', verifyJWT, getUserProfileData);
+router.post('/account/follow/:username', verifyJWT, followUser);
+router.post('/account/unfollow/:username', verifyJWT, unfollowUser);
+router.get('/auth/test', (req, res) => {
+    res.send(" User router works");
+});
+export default router;
 //# sourceMappingURL=user.route.js.map
