@@ -2,7 +2,8 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import userrouter from './routes/user.route';
-import postrouter from './routes/post.route.js';
+import postrouter from './routes/post.route';
+import commentrouter from './routes/comment.route';
 const app = express();
 app.use(cors({
     origin: process.env.CORS_ORIGIN ?? true,
@@ -20,5 +21,6 @@ app.use(cookieParser());
 // user routes app-Level
 app.use("/api/v1/users", userrouter);
 app.use("/api/v1/posts", postrouter);
+app.use("/api/v1/comments", commentrouter);
 export default app;
 //# sourceMappingURL=app.js.map

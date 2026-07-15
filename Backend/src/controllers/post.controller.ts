@@ -421,10 +421,10 @@ export const updatePostContent = async (req: Request, res: Response) => {
 export const deletePost = async (req: Request, res: Response) => {
     try {
         const { postid } = req.params;
-        const { userid } = req.user?._id;
+        const userid  = req.user?._id;
 
         if (!userid) {
-            throw new ApiError(404, 'owner not  found');
+            throw new ApiError(404, ' owner not  found');
         }
 
         if (!postid) {
@@ -432,8 +432,8 @@ export const deletePost = async (req: Request, res: Response) => {
         }
 
         const deletedpost = await Post.findByIdAndDelete({
-            postid,
-            owner: userid
+           _id: postid,
+            // owner: userid
         }
         );
 

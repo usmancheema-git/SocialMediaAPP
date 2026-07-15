@@ -8,22 +8,9 @@ import {
     deletePost
 } from "../controllers/post.controller";
 import { upload } from '../middlewares/multer.middleware';
-import { verifyJWT } from '../middlewares/Jwt.middleware';
-import { defaultMaxListeners } from 'node:events';
+import { verifyJWT } from '../middlewares/Jwt.middleware.js';
 const router = express.Router();
 router.use(verifyJWT);
-router.get("/test", (req, res) => {
-    console.log('lllalalla');
-    
-    res.json("route working");
-});
-router.patch("/update-post-content/:postid", (req, res) => {
-    console.log("route matched");
-    res.json({
-        message: "route working",
-        id: req.params.postid
-    });
-});
 router.post("/create-post",verifyJWT , upload.single('image'),createPost);
 router.get("/all-posts", verifyJWT , getAllPostsForHome);
 router.get('/users-posts/:username',getuserPosts)

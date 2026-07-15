@@ -38,3 +38,10 @@ export interface IPost {
 export interface IPostDocument extends IPost, Document{}
 
 
+export interface IComment {
+    post: mongoose.Types.ObjectId,
+    comment: string,
+    commentedBy: mongoose.Types.ObjectId
+}
+
+export interface ICommentDocument extends IComment, Document{}

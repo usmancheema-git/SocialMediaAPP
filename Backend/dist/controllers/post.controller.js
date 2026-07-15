@@ -303,6 +303,10 @@ export const updatePostContent = async (req, res) => {
         console.log("update route hit");
         const userid = req.user?._id;
         const { postid } = req.params;
+        const { content } = req.body;
+        if (!content || content === "") {
+            throw new ApiError(404, 'content is required and it cannot be empty');
+        }
         if (!userid) {
             throw new ApiError(404, 'owner not  found');
         }
@@ -313,7 +317,50 @@ export const updatePostContent = async (req, res) => {
         if (!post) {
             throw new ApiError(404, ' post not found');
         }
-        return res.status(200).json(new ApiResponse(200, post, ` user post Fetched successfuly`));
+        if (!(post.owner._id.equals(userid))) {
+            throw new ApiError(404, ' you are not uthorized to do this action');
+        }
+        post.content = content;
+        post.save({ validateBeforeSave: false });
+        return res.status(200).json(new ApiResponse(200, post, `  post updated successfuly`));
+    }
+    catch (error) {
+        console.error("Error:", error);
+        if (error instanceof ApiError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message,
+                errors: []
+            });
+        }
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error",
+            errors: []
+        });
+    }
+};
+export const deletePost = async (req, res) => {
+    try {
+        const { postid } = req.params;
+        const userid = req.user?._id;
+        if (!userid) {
+            throw new ApiError(404, ' owner not  found');
+        }
+        if (!postid) {
+            throw new ApiError(404, 'post id not found');
+        }
+        const deletedpost = await Post.findByIdAndDelete({
+            _id: postid,
+            // owner: userid
+        });
+        if (!deletedpost) {
+            throw new ApiError(401, 'post not found');
+        }
+        if (!deletedpost.owner._id.equals(userid)) {
+            throw new ApiError(401, ' you are not uthorized to perform  this action');
+        }
+        return res.status(200).json(new ApiResponse(200, null, "post deleted successfuly"));
     }
     catch (error) {
         console.error("Error:", error);

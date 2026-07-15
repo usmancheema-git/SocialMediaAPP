@@ -1,15 +1,18 @@
-import mongoose from "mongoose";
+import mongoose, { Model } from "mongoose";
 import { timeStamp } from "node:console";
+import { ICommentDocument } from "../types";
 
-const commentSchema = new mongoose.Schema(
+const commentSchema = new mongoose.Schema<ICommentDocument, Model<ICommentDocument>>(
     {
-        post: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'Post'
-        },
+        
         comment: {
             type: String,
             required: true
+        },
+
+        post: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Post'
         },
         commentedBy: {
             type: mongoose.Schema.Types.ObjectId,
@@ -17,10 +20,10 @@ const commentSchema = new mongoose.Schema(
         },
 
 
-    }, {
+    },{
     timestamps: true
 }
 );
 
 
-export const Comment = mongoose.model('Comment',commentSchema);
+export const Comment = mongoose.model<ICommentDocument>('Comment',commentSchema);
