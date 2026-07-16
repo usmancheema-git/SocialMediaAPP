@@ -28,10 +28,11 @@ export interface IUserDocument extends IUser, Document, IUserMethods { }
 
 
 export interface IPost {
-    content: string,
-    image?: string,
-    owner: mongoose.Types.ObjectId,
-    comment: mongoose.Types.ObjectId
+    content: string;
+    image?: string;
+    owner: mongoose.Types.ObjectId;
+    comment: mongoose.Types.ObjectId[];
+    likes: mongoose.Types.ObjectId[];
 }
 
 
@@ -45,3 +46,10 @@ export interface IComment {
 }
 
 export interface ICommentDocument extends IComment, Document{}
+
+export interface ILike {
+    post    : mongoose.Types.ObjectId;
+    likedBy : mongoose.Types.ObjectId[];
+}
+
+export interface ILikeDocument extends ILike, Document{}

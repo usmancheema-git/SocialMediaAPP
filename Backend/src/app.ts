@@ -24,7 +24,10 @@ app.use(cookieParser());
 import userrouter from './routes/user.route';
 import postrouter from './routes/post.route';
 import commentrouter from './routes/comment.route';
+import likesrouter from  './routes/like.route'
 app.use("/api/v1/users", userrouter);
 app.use("/api/v1/posts", postrouter);
 app.use("/api/v1/comments",commentrouter);
+app.use("/api/v1/likes", likesrouter);
+
 export default app;
