@@ -1,19 +1,23 @@
+import { ToastContainer } from "react-toastify"
 import LoginPage from "./pages/LoginPage"
 import RegisterPage from "./pages/RegisterPage"
-import { Route,Routes } from "react-router-dom"
+import { Route, Routes } from "react-router-dom"
 
 
 function App() {
- 
+
 
   return (
     <>
+      <div>
 
-    <Routes>
-      <Route path="/register" element={<RegisterPage/>}></Route>
-      <Route path="/login" element={<LoginPage/>}></Route>
-    </Routes>
-      
+        <Routes>
+          <Route path="/register" element={<RegisterPage />}></Route>
+          <Route path="/login" element={<LoginPage />}></Route>
+        </Routes>
+        <ToastContainer/>
+      </div>
+
     </>
   )
 }

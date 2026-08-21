@@ -1,0 +1,1 @@
+export const backend_URL = import.meta.env.Backend_URL as string;
