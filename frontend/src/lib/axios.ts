@@ -15,7 +15,7 @@ api.interceptors.response.use(
         const message = error?.response?.data?.message || error?.message || "Something went wrong";
 
         return Promise.reject({
-            status:error?.response.status,
+            status:error?.response?.status,
             message,
             error:error?.response?.data?.errors || [],
         });

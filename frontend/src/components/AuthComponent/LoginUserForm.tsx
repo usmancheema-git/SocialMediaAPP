@@ -2,17 +2,45 @@ import { Link } from "react-router-dom"
 import {useForm} from 'react-hook-form';
 import { zodResolver } from "@hookform/resolvers/zod";
 import {  logiUserScema , type LoginUserFormData}  from "../../Schemas/auth.schema";
+import { useState } from "react";
+import { toast } from "react-toastify";
+import { loginUser } from "../../api/auth.api";
+import Spinner from "./General/Spinner";
 
 
 function LoginUserForm() {
 
-  const {register, handleSubmit , formState:{errors}} = useForm<LoginUserFormData>({
+  const [serverError , SetServerError] = useState<string|null>(null);
+  const [loading , Setloading] = useState<boolean>(false);
+
+
+  const {
+    register,
+    handleSubmit,
+    reset 
+    ,formState:{errors}} = useForm<LoginUserFormData>({
     resolver:zodResolver(logiUserScema),
   });
 
 
-  const onSubmit = (data:LoginUserFormData)=>{
+  const onSubmit = async (data:LoginUserFormData)=>{
     console.log(data);
+
+    try {
+      SetServerError(null)
+      Setloading(true);
+
+      const response =  await loginUser(data);
+      toast.success(response.message);
+      reset();
+    } catch (error:any) {
+      SetServerError(error.message);
+      toast.error(error.message);
+    }finally{
+      Setloading(false);
+    }
+
+
     
   }
 
@@ -51,8 +79,9 @@ function LoginUserForm() {
 
 
         <Link to="/register" className="text-[#8f0ce7]" >Don't have account</Link>
-        <button type="submit" className="bg-[#8f0ce7] rounded-2xl hover:bg-[#302c33 ] font-bold duration-200  cursor-pointer ease-in"
-        >Login
+        <button type="submit" disabled={loading} className="bg-[#8f0ce7] rounded-2xl hover:bg-[#302c33 ] font-bold duration-200  cursor-pointer ease-in"
+        >
+          {loading ? <Spinner/> : 'Login'}
         </button>
       </form>
   )
