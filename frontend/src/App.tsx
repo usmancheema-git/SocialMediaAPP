@@ -11,6 +11,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import ProfilePage from "./pages/ProfilePage";
 import RegisterPage from "./pages/RegisterPage";
 import SettingsPage from "./pages/SettingsPage";
+import { useTheme } from "./context/ThemeProvider";
 
 /**
  * Route tree.
@@ -25,6 +26,8 @@ import SettingsPage from "./pages/SettingsPage";
  * into `authSession`, and `PublicOnlyRoute` reacts to that.
  */
 export default function App() {
+  const { theme } = useTheme();
+
   return (
     <ErrorBoundary>
       <AuthProvider>
@@ -50,7 +53,7 @@ export default function App() {
           autoClose={3500}
           newestOnTop
           closeOnClick
-          theme="light"
+          theme={theme}
           // Nudged down so toasts clear the sticky top bar.
           className="mt-14"
         />

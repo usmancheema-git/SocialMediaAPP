@@ -5,6 +5,7 @@ import NavLinks from "@/components/navigation/NavLinks";
 import type { NavItem } from "@/components/navigation/nav-items";
 import UserJump from "@/components/navigation/UserJump";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/context/ThemeProvider";
 
 export interface TopBarProps {
   items: NavItem[];
@@ -22,6 +23,7 @@ export interface TopBarProps {
  */
 export default function TopBar({ items, onLogout, loggingOut }: TopBarProps) {
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-30 border-b-4 border-ink bg-paper">
@@ -59,6 +61,16 @@ export default function TopBar({ items, onLogout, loggingOut }: TopBarProps) {
               </span>
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-paper border-2 border-ink bg-marker text-ink shadow-hard-xs transition-all duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+          </button>
 
           <button
             type="button"

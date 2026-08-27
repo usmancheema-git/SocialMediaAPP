@@ -47,6 +47,24 @@
   --radius-paper: 3px;
 }
 
+/* Dark mode keeps the paper-and-ink language while shifting the ground and
+   surfaces darker. Components continue using the same semantic utilities. */
+[data-theme="dark"] {
+  --color-clay: #2b211a;
+  --color-ink: #f8edd2;
+  --color-paper: #3a2d24;
+  --color-paper-light: #4b392d;
+  --color-marker: #e6b83e;
+  --color-flag: #d66c32;
+  --color-flag-soft: #8d593e;
+  --color-bark: #c58a62;
+  --color-bark-muted: #b27651;
+  --color-bark-text: #e2c4a4;
+  --color-brick: #d9674f;
+  --color-moss: #8fae62;
+  --shadow-hard-inset: inset 3px 3px 0px rgba(0, 0, 0, 0.24);
+}
+
 /* ============================================================================
    BASE
    ========================================================================= */
@@ -70,6 +88,14 @@
     color: var(--color-ink);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+  }
+
+  [data-theme="dark"] body {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(248, 237, 210, 0.1) 1px,
+      transparent 0
+    );
   }
 
   h1,
