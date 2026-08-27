@@ -6,15 +6,15 @@ A full-stack social media application with a React frontend and a TypeScript/Exp
 
 ### Login
 
-![socialHub login screen](login-screen.png)
+![socialHub login screen](./screenshots/login-screen.png)
 
 ### Registration
 
-![socialHub registration screen](register-screen.png)
+![socialHub registration screen](./screenshots/register-screen.png)
 
 ### Logged-in feed
 
-![socialHub logged-in feed](feed-screen.png)
+![socialHub logged-in feed](./screenshots/feed-screen.png)
 
 ## Project Structure
 
