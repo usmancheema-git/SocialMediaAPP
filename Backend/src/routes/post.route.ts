@@ -11,6 +11,8 @@ import { upload } from '../middlewares/multer.middleware';
 import { verifyJWT } from '../middlewares/Jwt.middleware.js';
 const router = express.Router();
 router.use(verifyJWT);
+
+
 router.post("/create-post",verifyJWT , upload.single('image'),createPost);
 router.get("/all-posts", verifyJWT , getAllPostsForHome);
 router.get('/users-posts/:username',getuserPosts)

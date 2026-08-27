@@ -105,47 +105,130 @@ export const getPostById = async (req, res) => {
 };
 export const getAllPostsForHome = async (req, res) => {
     try {
+        const page = Math.max(Number(req.query.page) || 1, 1);
+        const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
+        const skip = (page - 1) * limit;
+        const userId = req.user?._id;
+        if (!userId) {
+        }
         const posts = await Post.aggregate([
             {
+                $sort: { createdAt: -1 },
+            },
+            {
+                $skip: skip
+            },
+            {
+                $limit: limit
+            },
+            {
                 $lookup: {
-                    from: 'users',
+                    from: "users",
                     localField: "owner",
                     foreignField: "_id",
-                    as: "owner"
-                }
+                    as: "owner",
+                },
             },
             {
                 $unwind: {
                     path: "$owner",
-                    preserveNullAndEmptyArrays: true
-                }
+                    preserveNullAndEmptyArrays: true,
+                },
             },
             {
                 $project: {
                     "owner.password": 0,
                     "owner.refreshToken": 0,
                     "owner.__v": 0,
-                }
+                },
             },
             {
                 $lookup: {
-                    from: 'comments',
+                    from: "comments",
                     localField: "comments",
                     foreignField: "_id",
-                    as: "comments"
-                }
+                    as: "comments",
+                },
             },
             {
                 $lookup: {
-                    from: 'users',
+                    from: "users",
                     localField: "comments.commentedBy",
                     foreignField: "_id",
-                    as: "commentUsers"
+                    as: "commentUsers",
+                },
+            },
+            {
+                $addFields: {
+                    comments: {
+                        $map: {
+                            input: "$comments",
+                            as: "comment",
+                            in: {
+                                _id: "$$comment._id",
+                                comment: "$$comment.comment",
+                                createdAt: "$$comment.createdAt",
+                                commentedBy: {
+                                    $let: {
+                                        vars: {
+                                            user: {
+                                                $arrayElemAt: [
+                                                    {
+                                                        $filter: {
+                                                            input: "$commentUsers",
+                                                            as: "user",
+                                                            cond: {
+                                                                $eq: ["$$user._id", "$$comment.commentedBy"],
+                                                            },
+                                                        },
+                                                    },
+                                                    0,
+                                                ],
+                                            },
+                                        },
+                                        in: {
+                                            _id: "$$user._id",
+                                            username: "$$user.username",
+                                            profileImage: "$$user.profileImage",
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            //ONLY NEW PART (LIKES)
+            {
+                $addFields: {
+                    commentsCount: {
+                        $size: {
+                            $ifNull: ["$comments", []]
+                        }
+                    },
+                    likeCount: {
+                        $size: {
+                            $ifNull: ["$likes", []]
+                        }
+                    }
                 }
-            }
+            },
+            {
+                $project: {
+                    commentUsers: 0,
+                    __v: 0,
+                    // keep likes if frontend needs it
+                    // remove this line if you want full likes array
+                    // likes: 1
+                },
+            },
         ]);
+        // console.log(posts);
         console.log(posts);
-        return res.status(200).json(new ApiResponse(200, { msg: posts }, `post Fetched successfuly`));
+        return res.status(200).json(new ApiResponse(200, { posts, pagination: { page,
+                limit,
+                count: posts.length,
+                hasMore: posts.length === limit, } }, 'post Fetched successfuly'));
     }
     catch (error) {
         console.error("Error:", error);
@@ -165,81 +248,76 @@ export const getAllPostsForHome = async (req, res) => {
 };
 // export const getuserPosts = async (req: Request, res: Response) => {
 //     try {
-//     const {username } =  req.params;
-//     if(!username){
-//         throw new ApiError(404,'username not found')
-//     }
-//     const posts = await Post.aggregate([
-//         {
-//             $lookup:{
-//                 from : 'users',
-//                 localField:"owner",
-//                 foreignField : '_id',
-//                 as : 'owner'
-//             }
-//         },
-//         {
-//             $unwind:"$owner",
-//         },
-//         {
-//             $match:{
-//                 'owner.username':username
-//             }
-//         },
-//         {
-//             $lookup:{
-//                 from:"users",
-//                 localField : 'comments.commentedBy',
-//                 foreignField : "_id",
-//                 as : "commentsUsers"
-//             }
-//         },
-//         {
-//             $project :{
-//                 content :1,
-//                 image : 1,
-//                 createdAt :1,
-//                 commentCount :1,
-//                 owner : {
-//                     _id : "owner._id",
-//                     username: "$owner.username",
-//                     profileImage : "$owner.profileImage",
-//                     comments :{
-//                          _id : 1,
-//                          comment :1,
-//                          commentedBy :1,
-//                     }
-//                 }
-//             }
-//         },
-//         {
-//             $sort: {createdAt :-1},
+//         const { username } = req.params;
+//         if (!username) {
+//             throw new ApiError(404, "Username not found");
 //         }
-//     ])
-// return res.status(200).json(new ApiResponse(200, posts, ` user post Fetched successfuly`));
-//     } catch (error:unknown) {
-//         console.error("Error:", error);
+//         const posts = await Post.aggregate([
+//             {
+//                 $lookup: {
+//                     from: "users",
+//                     localField: "owner",
+//                     foreignField: "_id",
+//                     as: "owner",
+//                 },
+//             },
+//             {
+//                 $unwind:{path: "$owner" ,    preserveNullAndEmptyArrays: true},
+//             },
+//             {
+//                 $match: {
+//                     "owner.username": username,
+//                 },
+//             },
+//             {
+//                 $project: {
+//                     content: 1,
+//                     image: 1,
+//                     createdAt: 1,
+//                     comments: 1,
+//                     commentCount: {
+//                         $size: "$comments",[]
+//                     },
+//                     owner: {
+//                         _id: "$owner._id",
+//                         username: "$owner.username",
+//                         profileImage: "$owner.profileImage",
+//                     },
+//                 },
+//             },
+//             {
+//                 $sort: {
+//                     createdAt: -1,
+//                 },
+//             },
+//         ]);
+//         return res
+//             .status(200)
+//             .json(new ApiResponse(200, posts, "User posts fetched successfully"));
+//     } catch (error: unknown) {
+//         console.error(error);
 //         if (error instanceof ApiError) {
 //             return res.status(error.statusCode).json({
 //                 success: false,
 //                 message: error.message,
-//                 errors: []
-//             })
+//                 errors: [],
+//             });
 //         }
 //         return res.status(500).json({
 //             success: false,
 //             message: "Internal Server Error",
-//             errors: []
+//             errors: [],
 //         });
 //     }
-// }
+// };
 export const getuserPosts = async (req, res) => {
     try {
         const { username } = req.params;
         if (!username) {
-            throw new ApiError(404, "Username not found");
+            throw new ApiError(404, "username not found");
         }
         const posts = await Post.aggregate([
+            //Join owner
             {
                 $lookup: {
                     from: "users",
@@ -248,23 +326,95 @@ export const getuserPosts = async (req, res) => {
                     as: "owner",
                 },
             },
-            {
-                $unwind: "$owner",
-            },
+            { $unwind: "$owner" },
+            //Match by username
             {
                 $match: {
                     "owner.username": username,
                 },
             },
+            //Join comments
+            {
+                $lookup: {
+                    from: "comments",
+                    localField: "comments",
+                    foreignField: "_id",
+                    as: "comments",
+                },
+            },
+            //Join comment users
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "comments.commentedBy",
+                    foreignField: "_id",
+                    as: "commentUsers",
+                },
+            },
+            // Shape comments
+            {
+                $addFields: {
+                    comments: {
+                        $map: {
+                            input: "$comments",
+                            as: "comment",
+                            in: {
+                                _id: "$$comment._id",
+                                comment: "$$comment.comment",
+                                createdAt: "$$comment.createdAt",
+                                commentedBy: {
+                                    $let: {
+                                        vars: {
+                                            user: {
+                                                $arrayElemAt: [
+                                                    {
+                                                        $filter: {
+                                                            input: "$commentUsers",
+                                                            as: "user",
+                                                            cond: {
+                                                                $eq: ["$$user._id", "$$comment.commentedBy"],
+                                                            },
+                                                        },
+                                                    },
+                                                    0,
+                                                ],
+                                            },
+                                        },
+                                        in: {
+                                            _id: "$$user._id",
+                                            username: "$$user.username",
+                                            profileImage: "$$user.profileImage",
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            // ensure likes always exists + counts
+            {
+                $addFields: {
+                    likes: { $ifNull: ["$likes", []] },
+                },
+            },
+            {
+                $addFields: {
+                    commentCount: { $size: "$comments" },
+                    likeCount: { $size: "$likes" },
+                },
+            },
+            // Final projection
             {
                 $project: {
                     content: 1,
                     image: 1,
+                    video: 1,
                     createdAt: 1,
+                    commentCount: 1,
+                    likeCount: 1,
+                    likes: 1,
                     comments: 1,
-                    commentCount: {
-                        $size: "$comments",
-                    },
                     owner: {
                         _id: "$owner._id",
                         username: "$owner.username",
@@ -272,23 +422,19 @@ export const getuserPosts = async (req, res) => {
                     },
                 },
             },
-            {
-                $sort: {
-                    createdAt: -1,
-                },
-            },
+            { $sort: { createdAt: -1 } },
         ]);
         return res
             .status(200)
-            .json(new ApiResponse(200, posts, "User posts fetched successfully"));
+            .json(new ApiResponse(200, posts, "user posts fetched successfully"));
     }
     catch (error) {
-        console.error(error);
+        console.error("Error: ", error);
         if (error instanceof ApiError) {
             return res.status(error.statusCode).json({
                 success: false,
                 message: error.message,
-                errors: [],
+                errors: error.errors,
             });
         }
         return res.status(500).json({

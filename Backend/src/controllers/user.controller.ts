@@ -458,6 +458,7 @@ export const changeProfilePic = async (req: Request, res: Response) => {
 
     const userid = req.user?._id;
     const user = await User.findById(userid);
+
     if (!user) {
       throw new ApiError(401, ' Unauthorized requests  ');
     }
@@ -472,8 +473,8 @@ export const changeProfilePic = async (req: Request, res: Response) => {
 
 
     const uploadedImage = await uploadOnCloudinary(localfilepath);
-
-
+    
+    
     if (!uploadedImage) {
       throw new ApiError(500, "Error occurred while uploading image to Cloudinary");
 
@@ -485,9 +486,6 @@ export const changeProfilePic = async (req: Request, res: Response) => {
     user.profilePic = profileImageUrl;
     await user.save();
 
-
-    const oldimage = user.profilePic;
-    await removefromCloudinariy(oldimage);
 
     return res.status(200).json(new ApiResponse(200, { profilepic: user.profilePic }, ' ProfilePic Updated  Successfuly '));
 

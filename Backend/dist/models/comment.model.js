@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 const commentSchema = new mongoose.Schema({
-    post: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Post'
-    },
     comment: {
         type: String,
         required: true
+    },
+    post: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Post'
     },
     commentedBy: {
         type: mongoose.Schema.Types.ObjectId,

@@ -363,8 +363,6 @@ export const changeProfilePic = async (req, res) => {
         profileImageUrl = uploadedImage;
         user.profilePic = profileImageUrl;
         await user.save();
-        const oldimage = user.profilePic;
-        await removefromCloudinariy(oldimage);
         return res.status(200).json(new ApiResponse(200, { profilepic: user.profilePic }, ' ProfilePic Updated  Successfuly '));
     }
     catch (error) {

@@ -136,11 +136,32 @@ export const getPostById = async (req: Request, res: Response) => {
 
 export const getAllPostsForHome = async (req: Request, res: Response) => {
     try {
+
+        const page = Math.max(Number(req.query.page) || 1, 1);
+        const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
+        const skip = (page - 1) * limit;
+
         const userId = req.user?._id;
         if (!userId) {
         }
 
         const posts = await Post.aggregate([
+
+            {
+                $sort: { createdAt: -1 },
+            },
+
+            {
+                $skip:skip
+            },
+
+            
+            {
+                $limit:limit
+            },
+
+            
+
             {
                 $lookup: {
                     from: "users",
@@ -244,16 +265,18 @@ export const getAllPostsForHome = async (req: Request, res: Response) => {
                     // likes: 1
                 },
             },
-            {
-                $sort: { createdAt: -1 },
-            },
+            
         ]);
 
         // console.log(posts);
 
-
-        return res.status(200).json(new ApiResponse(200, { msg: posts }, `post Fetched successfuly`));
-
+            console.log(posts);
+            
+        return res.status(200).json(new ApiResponse(200, { posts,pagination:{page,
+                        limit,
+                        count: posts.length,
+                        hasMore: posts.length === limit,} }, 'post Fetched successfuly'));
+        
     } catch (error: unknown) {
         console.error("Error:", error);
         if (error instanceof ApiError) {
