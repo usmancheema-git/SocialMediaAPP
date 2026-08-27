@@ -10,7 +10,6 @@ import Spinner from "./General/Spinner";
 
 function LoginUserForm() {
 
-  const [serverError , SetServerError] = useState<string|null>(null);
   const [loading , Setloading] = useState<boolean>(false);
 
 
@@ -27,14 +26,12 @@ function LoginUserForm() {
     console.log(data);
 
     try {
-      SetServerError(null)
       Setloading(true);
 
       const response =  await loginUser(data);
       toast.success(response.message);
       reset();
     } catch (error:any) {
-      SetServerError(error.message);
       toast.error(error.message);
     }finally{
       Setloading(false);

@@ -8,7 +8,7 @@ import  Spinner from "./General/Spinner";
 import { toast } from "react-toastify";
 
 function RegisterUserForm() {
-  const [server , setServerError ] = useState<string | null>(null);
+  const [, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const {
     register,

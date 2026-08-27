@@ -30,7 +30,8 @@ export type IconName =
   | "lock"
   | "camera"
   | "sun"
-  | "moon";
+  | "moon"
+  | "droplet";
 
 const PATHS: Record<IconName, string> = {
   home: "M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6",
@@ -58,6 +59,7 @@ const PATHS: Record<IconName, string> = {
     "M3 7h4l1.5-2h7L17 7h4v13H3V7zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",
   sun: "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z",
   moon: "M20 15.5A8.5 8.5 0 018.5 4 8.5 8.5 0 1020 15.5z",
+  droplet: "M12 3C9 7 6 10.2 6 14a6 6 0 0012 0c0-3.8-3-7-6-11z",
 };
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "children"> {

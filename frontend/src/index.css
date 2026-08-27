@@ -65,6 +65,22 @@
   --shadow-hard-inset: inset 3px 3px 0px rgba(0, 0, 0, 0.24);
 }
 
+[data-theme="ocean"] {
+  --color-clay: #0d3942;
+  --color-ink: #e9fff8;
+  --color-paper: #164f5a;
+  --color-paper-light: #216874;
+  --color-marker: #f7c873;
+  --color-flag: #f07f68;
+  --color-flag-soft: #3f8990;
+  --color-bark: #8ed1c2;
+  --color-bark-muted: #6bb0aa;
+  --color-bark-text: #b8e4d9;
+  --color-brick: #ff8876;
+  --color-moss: #a5cf78;
+  --shadow-hard-inset: inset 3px 3px 0px rgba(3, 25, 31, 0.28);
+}
+
 /* ============================================================================
    BASE
    ========================================================================= */
@@ -94,6 +110,14 @@
     background-image: radial-gradient(
       circle at 1px 1px,
       rgba(248, 237, 210, 0.1) 1px,
+      transparent 0
+    );
+  }
+
+  [data-theme="ocean"] body {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(233, 255, 248, 0.1) 1px,
       transparent 0
     );
   }
